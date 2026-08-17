@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Pembayaran</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: #222;
+      background: #f7f7f7;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .layout {
+      min-height: calc(100vh - 118px);
+      padding: 22px 20px 0;
+      background: #fff;
+    }
+
+    .content-shell {
+      padding: 0;
+    }
+
+    .content {
+      min-height: 890px;
+      padding: 14px;
+      border: 1px solid #c8c8c8;
+      background: #fff;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.18);
+    }
+
+    .portal {
+      min-height: 870px;
+      padding: 4px 28px 28px;
+      border: 1px solid #95c5e8;
+      border-radius: 7px 7px 0 0;
+      overflow: hidden;
+    }
+
+    .tabs {
+      display: flex;
+      align-items: flex-start;
+      height: 43px;
+      padding: 4px 6px 0;
+      gap: 4px;
+      border: 1px solid #5c9bd1;
+      border-radius: 6px;
+      background: linear-gradient(#91c2e3, #5aa0d2);
+    }
+
+    .tab {
+      height: 38px;
+      min-width: 168px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 16px;
+      border: 1px solid #9bc5e5;
+      border-bottom: 0;
+      border-radius: 7px 7px 0 0;
+      background: linear-gradient(#f8fcff, #ddecf9);
+      color: #1a5d94;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    #tab-payment:checked~.portal .tab-payment,
+    #tab-biodata:checked~.portal .tab-biodata,
+    #tab-mangkir:checked~.portal .tab-mangkir {
+      color: #d55300;
+      background: #fff;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    #tab-payment:checked~.portal .payment-content,
+    #tab-biodata:checked~.portal .biodata-content,
+    #tab-mangkir:checked~.portal .mangkir-content {
+      display: block;
+    }
+
+    .student-section {
+      padding: 36px 26px 5px;
+    }
+
+    h1 {
+      margin: 0 0 20px;
+      font-size: 26px;
+      line-height: 1;
+    }
+
+    .student-data {
+      width: 660px;
+      border-collapse: collapse;
+      font-size: 20px;
+      letter-spacing: 0.6px;
+    }
+
+    .student-data th,
+    .student-data td {
+      padding: 1px 4px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .student-data th {
+      width: 306px;
+      font-weight: 700;
+    }
+
+    fieldset {
+      margin: 100px 16px 0;
+      padding: 28px 16px 14px;
+      border: 1px solid #b7b7b7;
+      border-radius: 7px;
+    }
+
+    legend {
+      padding: 0 4px;
+      font-size: 23px;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      padding-bottom: 10px;
+      cursor: grab;
+      -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth;
+      user-select: none;
+    }
+
+    .table-scroll.dragging {
+      cursor: grabbing;
+      scroll-behavior: auto;
+    }
+
+    .table-scroll::-webkit-scrollbar {
+      height: 14px;
+    }
+
+    .table-scroll::-webkit-scrollbar-track {
+      background: #efefef;
+      border-radius: 20px;
+    }
+
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: #8e8e8e;
+      border-radius: 20px;
+    }
+
+    .billing-table {
+      width: 1900px;
+      border-collapse: collapse;
+      border-bottom: 1px solid #f3bf78;
+      font-size: 17px;
+    }
+
+    .billing-table th {
+      height: 71px;
+      padding: 8px 7px;
+      color: #fff;
+      background: #cf3b45;
+      font-size: 18px;
+      line-height: 1.02;
+      text-align: center;
+    }
+
+    .billing-table td {
+      height: 58px;
+      padding: 8px 7px;
+      text-align: center;
+      font-size: 20px;
+    }
+
+    .billing-table .left {
+      text-align: left;
+    }
+
+    .paid-row {
+      background: #aff7b6;
+    }
+
+    .unpaid-row {
+      background: #ffc0cb;
+    }
+
+    .total-row {
+      background: #fff;
+      font-weight: 700;
+    }
+
+    .status-cell {
+      line-height: 1.05;
+    }
+
+    .section-title {
+      height: 35px;
+      display: flex;
+      align-items: center;
+      margin: 45px 26px 24px;
+      padding: 0 9px;
+      border: 1px solid #5b9fd2;
+      border-radius: 7px;
+      background: linear-gradient(#94c5e5, #5fa5d5);
+      color: #fff;
+      font-size: 23px;
+      font-weight: 700;
+    }
+
+    .info-list {
+      width: min(1010px, calc(100% - 52px));
+      margin: 0 26px 25px;
+      border-collapse: collapse;
+      color: #000;
+      font-size: 20px;
+      letter-spacing: 0.2px;
+    }
+
+    .info-list td {
+      padding: 1px 0;
+      vertical-align: top;
+    }
+
+    .info-label {
+      width: 450px;
+    }
+
+    .colon {
+      width: 22px;
+      text-align: center;
+    }
+
+    .mangkir-box {
+      margin: 28px 21px 0;
+      padding: 14px 16px 15px;
+      border: 1px solid #b7b7b7;
+      border-radius: 7px;
+    }
+
+    .mangkir-box legend {
+      font-size: 24px;
+    }
+
+    .fine-table {
+      width: 100%;
+      min-width: 1180px;
+      border-collapse: collapse;
+      background: #fff08a;
+      font-size: 20px;
+    }
+
+    .fine-table th,
+    .fine-table td {
+      padding: 6px 10px;
+      border-top: 1px solid #d4be4c;
+      text-align: center;
+    }
+
+    .fine-table th {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .fine-table td {
+      height: 34px;
+    }
+
+    .footer {
+      height: 118px;
+      display: grid;
+      place-items: center;
+      border-top: 6px solid #cacaca;
+      background:
+        linear-gradient(45deg, rgba(0, 0, 0, 0.025) 25%, transparent 25%) 0 0 / 8px 8px,
+        linear-gradient(-45deg, rgba(0, 0, 0, 0.025) 25%, transparent 25%) 0 0 / 8px 8px,
+        #f6f6f6;
+      color: #000;
+      font-size: 18px;
+      box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.08);
+      text-align: center;
+    }
+
+    .back-top {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      min-width: 136px;
+      padding: 5px 8px;
+      border: 1px solid #bfbfbf;
+      background: #fff;
+      color: #0000ee;
+      font-size: 18px;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 6px;
+      background: #141414;
+    }
+
+    @media (max-width: 980px) {
+      .layout {
+        padding: 10px 8px 0;
+      }
+
+      .content {
+        min-height: auto;
+        padding: 8px;
+      }
+
+      .portal {
+        min-height: auto;
+        padding: 4px 10px 20px;
+      }
+
+      .content-shell {
+        padding: 0;
+      }
+
+      .student-section,
+      .section-title,
+      .info-list {
+        margin-left: 10px;
+        margin-right: 10px;
+        padding-left: 0;
+        padding-right: 0;
+      }
+
+      .student-data,
+      .info-list {
+        width: 100%;
+        font-size: 16px;
+      }
+
+      .student-data th {
+        width: 210px;
+      }
+
+      .info-label {
+        width: 42%;
+      }
+
+      .tabs {
+        overflow-x: auto;
+      }
+
+      fieldset {
+        margin: 50px 0 0;
+      }
+
+      .footer {
+        padding: 0 16px;
+        font-size: 15px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="layout" id="atas">
+    <main class="content-shell">
+      <section class="content">
+        <input type="radio" name="portal-tab" id="tab-payment" checked />
+        <input type="radio" name="portal-tab" id="tab-biodata" />
+        <input type="radio" name="portal-tab" id="tab-mangkir" />
+
+        <div class="portal">
+          <nav class="tabs" aria-label="Tab pembayaran">
+            <label class="tab tab-payment" for="tab-payment">Data Pembayaran</label>
+            <label class="tab tab-biodata" for="tab-biodata">Biodata</label>
+            <label class="tab tab-mangkir" for="tab-mangkir">Data Mangkir Registrasi</label>
+          </nav>
+
+          <section class="tab-content payment-content">
+            <div class="student-section">
+              <h1>Data Mahasiswa</h1>
+              <table class="student-data">
+                <tr>
+                  <th>NIM</th>
+                  <td>707012500130</td>
+                </tr>
+                <tr>
+                  <th>Nama</th>
+                  <td>HIZKIA PAKPAHAN</td>
+                </tr>
+                <tr>
+                  <th>Program Studi</th>
+                  <td>D4 Sistem Informasi Kota Cerdas</td>
+                </tr>
+                <tr>
+                  <th>Fakultas</th>
+                  <td>ILMU TERAPAN</td>
+                </tr>
+                <tr>
+                  <th>Status</th>
+                  <td>STUDENT</td>
+                </tr>
+                <tr>
+                  <th>Kelas Mahasiswa</th>
+                  <td></td>
+                </tr>
+                <tr>
+                  <th>Angkatan</th>
+                  <td>2025/2026</td>
+                </tr>
+                <tr>
+                  <th>Tahun Ajar</th>
+                  <td>2026/2027 - GENAP</td>
+                </tr>
+                <tr>
+                  <th>Jenis Beasiswa / Potongan</th>
+                  <td></td>
+                </tr>
+              </table>
+            </div>
+
+            <fieldset>
+              <legend>Data Tagihan</legend>
+              <div class="table-scroll">
+                <table class="billing-table">
+                  <thead>
+                    <tr>
+                      <th>Tahun<br />Ajaran /<br />Semester</th>
+                      <th>Semester<br />Perkuliahan</th>
+                      <th>UP3</th>
+                      <th>SDP2</th>
+                      <th>BPP Paket</th>
+                      <th>BPP<br />Non<br />Paket</th>
+                      <th>SKS</th>
+                      <th>Perpustakaan</th>
+                      <th>Mangkir</th>
+                      <th>Uang<br />Status</th>
+                      <th>Biaya<br />Kesehatan</th>
+                      <th>asrama</th>
+                      <th>Total</th>
+                      <th>Potongan</th>
+                      <th>Beasiswa</th>
+                      <th>Total<br />Tagihan</th>
+                      <th>Total<br />Terbayar</th>
+                      <th>Selisih<br />Bayar</th>
+                      <th>Status<br />Pembayaran</th>
+                      <th>Status<br />Registrasi</th>
+                      <th>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="paid-row">
+                      <td class="left">25/26 -<br />GANJIL</td>
+                      <td>1</td>
+                      <td>8.000.000</td>
+                      <td>6.000.000</td>
+                      <td>8.500.000</td>
+                      <td>0</td>
+                      <td>0</td>
+                      <td>0</td>
+                      <td>0</td>
+                      <td>0</td>
+                      <td>150.000</td>
+                      <td>0</td>
+                      <td>22.650.000</td>
+                      <td>0</td>
+                      <td>0</td>
+                      <td>22.650.000</td>
+                      <td>22.650.000</td>
+                      <td>0</td>
+                      <td>LUNAS</td>
+                      <td class="status-cell">PROSES<br />PENCETAKAN<br />KSM</td>
+                      <td>-</td>
+                    </tr>
+                    <tr class="paid-row">
+                      <td class="left">25/26 -<br />GENAP</td>
+                      <td>2</td>
+                      <td>0</td>
+                      <td>0</td>
+                      <td>9.500.000</td>
+                      <td>0</td>
+                      <td>0</td>
+                      <td>0</td>
+                      <td>0</td>
+                      <td>0</td>
+                      <td>150.000</td>
+                      <td>0</td>
+                      <td>9.650.000</td>
+                      <td>0</td>
+                      <td>0</td>
+                      <td>9.650.000</td>
+                      <td>9.650.000</td>
+                      <td>0</td>
+                      <td class="status-cell">SUDAH<br />LUNAS</td>
+                      <td class="status-cell">PROSES<br />PENCETAKAN<br />KSM</td>
+                      <td>-</td>
+                    </tr>
+                    <tr class="unpaid-row">
+                      <td class="left">26/27 -<br />GANJIL</td>
+                      <td>3</td>
+                      <td>0</td>
+                      <td>0</td>
+                      <td>10.500.000</td>
+                      <td>0</td>
+                      <td>0</td>
+                      <td>0</td>
+                      <td>0</td>
+                      <td>0</td>
+                      <td>150.000</td>
+                      <td>0</td>
+                      <td>10.650.000</td>
+                      <td>0</td>
+                      <td>0</td>
+                      <td>10.650.000</td>
+                      <td>0</td>
+                      <td>-10.650.000</td>
+                      <td class="status-cell">BELUM<br />LUNAS</td>
+                      <td></td>
+                      <td>-</td>
+                    </tr>
+                    <tr class="total-row">
+                      <td>Total Tagihan</td>
+                      <td></td>
+                      <td>8.000.000</td>
+                      <td>6.000.000</td>
+                      <td>28.500.000</td>
+                      <td>0</td>
+                      <td>0</td>
+                      <td>0</td>
+                      <td>0</td>
+                      <td>0</td>
+                      <td>450.000</td>
+                      <td>0</td>
+                      <td>42.950.000</td>
+                      <td>0</td>
+                      <td>0</td>
+                      <td>42.950.000</td>
+                      <td>31.300.000</td>
+                      <td>-10.650.000</td>
+                      <td></td>
+                      <td></td>
+                      <td></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </fieldset>
+          </section>
+
+          <section class="tab-content biodata-content">
+            <h2 class="section-title">Data Pribadi</h2>
+            <table class="info-list">
+              <tr>
+                <td class="info-label">Nama Lengkap</td>
+                <td class="colon">:</td>
+                <td>HIZKIA PAKPAHAN</td>
+              </tr>
+              <tr>
+                <td>Tempat Lahir</td>
+                <td class="colon">:</td>
+                <td>DURI</td>
+              </tr>
+              <tr>
+                <td>Tanggal Lahir</td>
+                <td class="colon">:</td>
+                <td>24 jun, 2007</td>
+              </tr>
+              <tr>
+                <td>Bandung Address</td>
+                <td class="colon">:</td>
+                <td>HAMDA KOST BALEENDAH</td>
+              </tr>
+              <tr>
+                <td>Bandung District City</td>
+                <td class="colon">:</td>
+                <td>KAB. BANDUNG</td>
+              </tr>
+              <tr>
+                <td>Bandung Zip Code</td>
+                <td class="colon">:</td>
+                <td>29439</td>
+              </tr>
+              <tr>
+                <td>Origin Address</td>
+                <td class="colon">:</td>
+                <td>KAVLING BUKIT MELATI BLOK B NO.150, DAPUR 12</td>
+              </tr>
+              <tr>
+                <td>Origin Province</td>
+                <td class="colon">:</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>Origin District City</td>
+                <td class="colon">:</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>Origin Zip Code</td>
+                <td class="colon">:</td>
+                <td>29439</td>
+              </tr>
+              <tr>
+                <td>Jenis Kelamin</td>
+                <td class="colon">:</td>
+                <td>PRIA</td>
+              </tr>
+              <tr>
+                <td>Golongan Darah</td>
+                <td class="colon">:</td>
+                <td>A</td>
+              </tr>
+              <tr>
+                <td>Agama</td>
+                <td class="colon">:</td>
+                <td>KRISTEN</td>
+              </tr>
+              <tr>
+                <td>Ayah</td>
+                <td class="colon">:</td>
+                <td>JOHANNES HOLONG MANOGU PAKPAHAN</td>
+              </tr>
+              <tr>
+                <td>Ibu</td>
+                <td class="colon">:</td>
+                <td>FRISKA PARHUSIP</td>
+              </tr>
+              <tr>
+                <td>(Scan) Kartu Keluarga Asli</td>
+                <td class="colon">:</td>
+                <td></td>
+              </tr>
+            </table>
+
+            <h2 class="section-title">Data Bank</h2>
+            <table class="info-list">
+              <tr>
+                <td class="info-label">Bank Account</td>
+                <td class="colon">:</td>
+                <td>1090023474539</td>
+              </tr>
+              <tr>
+                <td>Nama Bank</td>
+                <td class="colon">:</td>
+                <td>BANK MANDIRI</td>
+              </tr>
+              <tr>
+                <td>Atas Nama</td>
+                <td class="colon">:</td>
+                <td>HIZKIA PAKPAHAN</td>
+              </tr>
+            </table>
+
+            <h2 class="section-title">Social Data</h2>
+            <table class="info-list">
+              <tr>
+                <td class="info-label">Mobile Phone</td>
+                <td class="colon">:</td>
+                <td>085835615247</td>
+              </tr>
+              <tr>
+                <td>Parent Fixed Phone</td>
+                <td class="colon">:</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>Bandung Phone</td>
+                <td class="colon">:</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>Email</td>
+                <td class="colon">:</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>Student's Email</td>
+                <td class="colon">:</td>
+                <td></td>
+              </tr>
+            </table>
+          </section>
+
+          <section class="tab-content mangkir-content">
+            <fieldset class="mangkir-box">
+              <legend>Data Denda Registrasi</legend>
+              <div class="table-scroll">
+                <table class="fine-table">
+                  <thead>
+                    <tr>
+                      <th>NIM</th>
+                      <th>Tahun Ajar</th>
+                      <th>Semester</th>
+                      <th>Hari</th>
+                      <th>Jumlah</th>
+                      <th>Batas Waktu</th>
+                      <th>Status Denda</th>
+                      <th>Alasan</th>
+                      <th>Catatan</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td colspan="9">Data denda tidak ada.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </fieldset>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="footer">iGRACIAS &copy; 2026 Direktorat Sistem Informasi Telkom University</footer>
+  <a class="back-top" href="#atas">Kembali Ke Atas</a>
+  <div class="bottom-bar"></div>
+  <script>
+    document.querySelectorAll(".table-scroll").forEach((scrollArea) => {
+      let isDragging = false;
+      let startX = 0;
+      let startScrollLeft = 0;
+
+      scrollArea.addEventListener("pointerdown", (event) => {
+        isDragging = true;
+        startX = event.clientX;
+        startScrollLeft = scrollArea.scrollLeft;
+        scrollArea.classList.add("dragging");
+        scrollArea.setPointerCapture(event.pointerId);
+      });
+
+      scrollArea.addEventListener("pointermove", (event) => {
+        if (!isDragging) return;
+        const distance = event.clientX - startX;
+        scrollArea.scrollLeft = startScrollLeft - distance;
+      });
+
+      function stopDragging() {
+        isDragging = false;
+        scrollArea.classList.remove("dragging");
+      }
+
+      scrollArea.addEventListener("pointerup", stopDragging);
+      scrollArea.addEventListener("pointercancel", stopDragging);
+      scrollArea.addEventListener("pointerleave", stopDragging);
+    });
+  </script>
+</body>
+
+</html>
